@@ -174,9 +174,9 @@ html.tm-on { overflow: hidden !important; }
   letter-spacing: 1px; text-transform: uppercase; padding: 6px 10px; cursor: pointer; opacity: .75; }
 .tm-x:hover { background: ${INK}; color: #fff; opacity: 1; }
 .tm-help { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); transform-origin: 50% 100%; display: flex; align-items: flex-end;
-  gap: 34px; padding: 18px 30px 16px; background: rgba(255,255,255,.95); border: 2px solid ${INK}; box-shadow: 0 14px 40px rgba(0,0,0,.16);
-  pointer-events: none; white-space: nowrap; opacity: .7; transition: opacity .6s ease, transform .6s ease; }
-.tm-help.tm-dim { opacity: .3; transform: translateX(-50%) scale(.62); }
+  gap: 34px; padding: 18px 30px 16px; background: #fff; border: 2px solid ${INK}; box-shadow: 0 14px 40px rgba(0,0,0,.16);
+  pointer-events: none; white-space: nowrap; opacity: 1; transition: opacity .6s ease, transform .6s ease; }
+.tm-help.tm-dim { transform: translateX(-50%) scale(.62); }
 .tm-help.tm-hide { opacity: 0; }
 .tm-help.tm-wait .tm-hg:first-child > span { animation: tm-blink 1s ease-in-out infinite; }
 @keyframes tm-blink { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
