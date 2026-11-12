@@ -15,6 +15,7 @@
     const BAR_H = 0;     // space reserved at the top of the arena, px
     const EDGE = 4;      // arena frame thickness, px
     const TREAD_LIFE = 7; // seconds a track mark stays before it has faded away
+    const AIM_HINT_AFTER = 7; // seconds of play without ever turning the gun before a reminder pops up by your tank
     const INK = '#1a1a1a';
 
     // elements that count as one solid block (their inner text is not split into words)
@@ -270,7 +271,7 @@ html.tm-on { overflow: hidden !important; }
             restoreY: window.scrollY,
             state: 'title', stateT: 0, t: 0, last: 0,
             W: 0, H: 0, rounds: [0], round: 0,
-            keys: {}, aimHeld: 0, dvorak: false, moved: false, used: { move: false, shoot: false },
+            keys: {}, aimHeld: 0, aimIdle: 0, aimFade: 0, moved: false, used: { move: false, shoot: false, aim: false },
             obs: [], bullets: [], parts: [], treads: [], pickups: [], puT: 0, enemies: [], player: null,
             bid: 0, shake: 0, grace: 0, pulse: 0, scroll: null, primary: null,
             stats: { shots: 0, kills: 0, deaths: 0, time: 0 },
@@ -289,7 +290,6 @@ html.tm-on { overflow: hidden !important; }
         audioInit();
         measure();
         G.state = 'loading';
-        detectLayout();
         preloadImages().then(() => { if (G) { measure(); beginRound(0, true); } });
         G.raf = requestAnimationFrame(loop);
     }
@@ -347,24 +347,7 @@ html.tm-on { overflow: hidden !important; }
         }, 200);
     }
 
-    // On Dvorak the keys under a WASD hand type , A O E, so both sets drive.
-    const MOVE_KEYS = { w: 'up', ',': 'up', a: 'left', s: 'down', o: 'down', d: 'right', e: 'right' };
-
-    function setLayout(dvorak) {
-        if (!G || G.dvorak === dvorak) return;
-        G.dvorak = dvorak;
-        const caps = G.help.querySelectorAll('.tm-move kbd');
-        (dvorak ? [',', 'A', 'O', 'E'] : ['W', 'A', 'S', 'D']).forEach((ch, i) => { caps[i].textContent = ch; });
-    }
-
-    // label the on-screen keys for the layout in use: ask the browser where it can, otherwise go by what gets pressed
-    function detectLayout() {
-        try {
-            if (navigator.keyboard && navigator.keyboard.getLayoutMap) {
-                navigator.keyboard.getLayoutMap().then((m) => { if (m.get('KeyW') === ',') setLayout(true); }).catch(() => {});
-            }
-        } catch (err) { /* not available here */ }
-    }
+    const MOVE_KEYS = { w: 'up', a: 'left', s: 'down', d: 'right' };
 
     function onKey(e, down) {
         if (!G || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -373,7 +356,6 @@ html.tm-on { overflow: hidden !important; }
         if (MOVE_KEYS[k]) {
             G.keys[MOVE_KEYS[k]] = down;
             if (down && !e.repeat) G.moved = true; // a fresh press, not a key still held from the last round
-            if (down && k !== 'a') setLayout(k === ',' || k === 'o' || k === 'e');
             e.preventDefault();
         } else if (k === 'arrowleft' || k === 'arrowright') {
             G.keys[k === 'arrowleft' ? 'aleft' : 'aright'] = down;
@@ -880,7 +862,13 @@ html.tm-on { overflow: hidden !important; }
         // arrows swing the gun: gently at first for fine aim, quicker if held
         const turn = (k.aright ? 1 : 0) - (k.aleft ? 1 : 0);
         G.aimHeld = turn ? G.aimHeld + dt : 0;
-        if (turn) p.turret += turn * (0.9 + Math.min(1.3, G.aimHeld * 2)) * dt;
+        if (turn) {
+            p.turret += turn * (0.9 + Math.min(1.3, G.aimHeld * 2)) * dt;
+            // if the reminder is up, it lingers about two seconds after they start aiming, then fades out
+            if (!G.used.aim && G.aimIdle > AIM_HINT_AFTER) G.aimFade = 2.5;
+            G.used.aim = true;
+        }
+        else if (!G.used.aim) G.aimIdle += dt;
         for (let i = G.pickups.length - 1; i >= 0; i--) {
             const q = G.pickups[i];
             if (Math.hypot(q.x - p.x, q.y - p.y) < TANK_R + 11) { G.pickups.splice(i, 1); grantPower(p, q.type); }
@@ -1206,6 +1194,7 @@ html.tm-on { overflow: hidden !important; }
         if (ps.length > 700) ps.splice(0, ps.length - 700);
         G.parts = ps.filter((p) => p.life > 0);
         G.shake = Math.max(0, G.shake - dt * 40);
+        G.aimFade = Math.max(0, G.aimFade - dt);
         const tr = G.treads;
         if (tr.length && G.t - tr[0].t > TREAD_LIFE) G.treads = tr.filter((m) => G.t - m.t <= TREAD_LIFE);
     }
@@ -1395,6 +1384,21 @@ html.tm-on { overflow: hidden !important; }
                     c.stroke();
                     c.setLineDash([]); c.globalAlpha = 1;
                 }
+            }
+            if (G.aimFade > 0 || (!G.used.aim && G.aimIdle > AIM_HINT_AFTER)) {
+                // they've been playing a while and never turned the gun: say how, right by the tank
+                const label = 'Aim with the  \u2190  \u2192  arrow keys';
+                c.font = '700 12px Inter, sans-serif';
+                const w = c.measureText(label).width + 24, h = 28;
+                const bx = clamp(pl.x - w / 2, 8, W - w - 8);
+                let top = pl.y + 26 + Math.sin(G.t * 4) * 2;
+                if (top + h > H - 8) top = pl.y - 40 - h; // no room underneath, so it goes above the YOU tag
+                c.globalAlpha = G.used.aim ? clamp(G.aimFade / 0.5, 0, 1) : clamp((G.aimIdle - AIM_HINT_AFTER) / 0.35, 0, 1);
+                c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 1.5;
+                rr(c, bx, top, w, h, 6); c.fill(); c.stroke();
+                c.fillStyle = INK; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText(label, bx + w / 2, top + h / 2 + 0.5);
+                c.globalAlpha = 1;
             }
             const ux = Math.cos(pl.turret), uy = Math.sin(pl.turret);
             c.strokeStyle = 'rgba(79,127,209,0.6)';
