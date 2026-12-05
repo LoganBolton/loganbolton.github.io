@@ -545,16 +545,65 @@
                 margin-bottom: 2rem;
             }
 
+            /* icons and the resume button share one centered row, wrapping only on very narrow phones */
             .about-buttons {
-                flex-direction: column;
-                align-items: center;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.75rem 1rem;
             }
 
             .about-content .btn-outline {
-                display: block;
-                margin-left: auto;
-                margin-right: auto;
-                width: fit-content;
+                margin: 0;
+            }
+
+            /* tighter vertical rhythm between sections (these override the inline desktop paddings) */
+            #about {
+                padding: 0.5rem 0 1rem !important;
+            }
+
+            #experience,
+            #projects,
+            #contact {
+                padding-top: 2rem !important;
+            }
+
+            .project-content h3 {
+                font-size: 1.25rem;
+                line-height: 1.35;
+                margin-bottom: 0.4rem;
+            }
+
+            .exp-details h3 {
+                font-size: 1.2rem;
+                line-height: 1.35;
+            }
+
+            /* experience: date on the left, a small logo on the right, details underneath */
+            .experience-item {
+                gap: 0.5rem;
+                padding: 1.25rem 0;
+            }
+
+            .exp-date {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 1rem;
+                text-align: left;
+            }
+
+            .exp-logo,
+            .exp-logo.exp-logo-wide,
+            .exp-logo.exp-logo-raise {
+                margin: 0;
+                height: 52px;
+                width: auto;
+                max-width: 120px;
+                object-position: right center;
+            }
+
+            .exp-details p {
+                padding-bottom: 0 !important;
             }
 
             .project-image {
@@ -568,22 +617,29 @@
                 display: none;
             }
 
+            /* the desktop two-column rule above is more specific than .project-item, so undo it here */
+            #papers .project-item {
+                grid-template-columns: 1fr;
+            }
+
+            /* projects: picture on top, text underneath */
             #projects .project-item {
-                grid-template-columns: 1.35fr 1fr;
                 gap: 1rem;
-                align-items: center;
+                margin-bottom: 2.75rem;
             }
 
             #projects .project-image {
-                order: 0;
                 max-width: none;
+                margin: 0;
                 padding: 0;
-                text-align: right;
+                text-align: left;
             }
 
             #projects .project-image img {
+                display: block;
                 width: 100%;
-                margin-left: auto;
+                max-width: 440px;
+                border-radius: 6px;
             }
 
             .contact-image {
