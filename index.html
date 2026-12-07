@@ -298,6 +298,16 @@
             color: var(--secondary-text);
         }
 
+        /* Each bullet is a flex row so wrapped text lines up under the first word, not the dash */
+        .about-line {
+            display: flex;
+        }
+
+        .about-dash {
+            white-space: pre;
+            flex: none;
+        }
+
         .about-content p a {
             text-decoration: underline;
             text-decoration-color: #c5cbce;
@@ -698,10 +708,9 @@
             </div>
             <div class="about-grid" style="grid-template-columns: 1fr;">
                 <div class="about-content">
-                    <p>- Graduated from Auburn University with a B.S. in Computer Science and a minor in Statistics <br>
-                    - Currently an M.S. student in Computer Science at NYU, working in <a href="https://sherryy.github.io/" target="_blank" rel="noopener">Sherry Yang</a>'s lab
-                    <!-- <br>
-                    - <b>I am currently looking for AI/ML related Summer 2027 internships. Feel free to reach out!</b> --></p>
+                    <p><span class="about-line"><span class="about-dash">- </span><span>Currently an M.S. student in Computer Science at NYU, working in <a href="https://sherryy.github.io/" target="_blank" rel="noopener">Sherry Yang's lab</a></span></span>
+                    <span class="about-line"><span class="about-dash">- </span><span>Graduated with a B.S. in Computer Science &amp; Statistics minor from Auburn University, where I was an undergrad researcher in <a href="https://anhnguyen.me/" target="_blank" rel="noopener">Anh Totti Nguyen's lab</a></span></span>
+                    <!-- <span class="about-line"><span class="about-dash">- </span><span><b>I am currently looking for AI/ML related Summer 2027 internships. Feel free to reach out!</b></span></span> --></p>
                     <!-- M.S. in Computer Science at NYU Courant in Fall 2026. Experienced with Python, PyTorch, SQL, C#, JavaScript, and more.</p> -->
                     <div class="about-buttons">
                         <div class="social-icons">
